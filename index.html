@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quadratic Equations Quest - ICSE Class 10 Maths</title>
+<style>
+  :root {
+    --color-primary: #f57c00;
+    --color-success: #43a047;
+    --color-danger: #e53935;
+    --color-bg: #fafafa;
+    --color-card: #fff;
+    --color-text: #222;
+    --color-border: #ccc;
+    --color-secondary: #fb8c00;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: 20px;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .header {
+    background: var(--color-card);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.1);
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .header h1 {
+    color: var(--color-primary);
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+  }
+  .header p {
+    font-size: 1.1rem;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .stat-card {
+    background: var(--color-card);
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    flex: 1 1 130px;
+  }
+  .stat-card h4 {
+    color: #666;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    text-transform: uppercase;
+  }
+  .stat-card .value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--color-primary);
+  }
+  .game-area {
+    background: var(--color-card);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    padding: 30px;
+    min-height: 350px;
+  }
+  .menu, .quiz, .result {
+    display: none;
+  }
+  .active {
+    display: block;
+  }
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+    gap: 20px;
+  }
+  .level-box {
+    background: var(--color-secondary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    transition: transform 0.3s ease;
+    position: relative;
+  }
+  .level-box:hover {
+    transform: translateY(-7px);
+  }
+  .level-box.locked {
+    background: #999;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+  }
+  .level-box h3 {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+  }
+  .level-box p {
+    font-size: 0.95rem;
+    opacity: 0.85;
+  }
+  .stars {
+    margin-top: 12px;
+    font-size: 1.4rem;
+    user-select: none;
+  }
+  .question-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--color-primary);
+  }
+  .timer {
+    font-weight: 700;
+    color: var(--color-danger);
+  }
+  .question-text {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option {
+    background: #fff3e0;
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  .option:hover {
+    background: #ffe0b2;
+    border-color: var(--color-primary);
+    transform: translateX(5px);
+  }
+  .option.selected {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+  }
+  .option.correct {
+    background: var(--color-success);
+    color: #fff;
+    border-color: var(--color-success);
+  }
+  .option.incorrect {
+    background: var(--color-danger);
+    color: #fff;
+    border-color: var(--color-danger);
+  }
+  .option.disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+  .feedback {
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-top: 20px;
+    display: none;
+  }
+  .feedback.correct {
+    background: #d0f0d8;
+    color: #2e7d32;
+    border: 1px solid #81c784;
+  }
+  .feedback.incorrect {
+    background: #f8d7da;
+    color: #c62828;
+    border: 1px solid #ef9a9a;
+  }
+  .btn-group {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .btn {
+    padding: 12px 30px;
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: background 0.3s ease;
+    min-width: 150px;
+  }
+  .btn:hover:not(:disabled) {
+    background: #e65100;
+  }
+  .badge {
+    display: inline-block;
+    margin: 10px 8px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    user-select: none;
+  }
+  .badge-gold {
+    background: #ffd700;
+    color: #333;
+  }
+  .badge-silver {
+    background: #c0c0c0;
+    color: #333;
+  }
+  .badge-bronze {
+    background: #cd7f32;
+    color: #fff;
+  }
+  .result-summary {
+    text-align: center;
+  }
+  .result-summary h2 {
+    font-size: 2rem;
+    color: var(--color-primary);
+    margin-bottom: 25px;
+  }
+  .result-details {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .detail-box {
+    background: #fff3e0;
+    border-radius: 12px;
+    padding: 20px;
+    width: 180px;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--color-primary);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  @media(max-width:600px) {
+    .levels {
+      grid-template-columns: 1fr;
+    }
+    .stat-card {
+      flex: 1 1 100%;
+    }
+    .result-details {
+      flex-direction: column;
+      align-items: center;
+    }
+    .detail-box {
+      width: 85%;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Quadratic Equations Quest</h1>
+    <p>ICSE Class 10 Maths - Chapter: Quadratic Equations</p>
+  </div>
+  <div class="stats">
+    <div class="stat-card">
+      <h4>Total Score</h4>
+      <div class="value" id="totalScore">0</div>
+    </div>
+    <div class="stat-card">
+      <h4>Levels Completed</h4>
+      <div class="value" id="levelsCompleted">0 / 5</div>
+    </div>
+    <div class="stat-card">
+      <h4>Accuracy</h4>
+      <div class="value" id="accuracy">0%</div>
+    </div>
+    <div class="stat-card">
+      <h4>Badges</h4>
+      <div class="value" id="badgesEarned">0</div>
+    </div>
+  </div>
+
+  <div class="game-area">
+    <div class="menu active" id="menuScreen">
+      <h2 style="text-align: center; margin-bottom: 30px; color: var(--color-primary);">Select a Challenge Level</h2>
+      <div class="levels" id="levelsContainer"></div>
+    </div>
+
+    <div class="quiz" id="quizScreen">
+      <div class="question-header">
+        <div id="questionTitle">Question 1 of 5</div>
+        <div class="timer" id="timer">⏳ 40s</div>
+      </div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-group">
+        <button class="btn" id="nextBtn" disabled>Next</button>
+        <button class="btn" id="finishBtn" style="display:none;">Finish</button>
+      </div>
+    </div>
+
+    <div class="result" id="resultScreen">
+      <div class="result-summary">
+        <h2 id="resultTitle"></h2>
+        <div class="result-details">
+          <div class="detail-box">
+            <div>Score</div>
+            <div id="resultScore">0</div>
+          </div>
+          <div class="detail-box">
+            <div>Correct Answers</div>
+            <div id="resultCorrect">0/0</div>
+          </div>
+          <div class="detail-box">
+            <div>Time Taken</div>
+            <div id="resultTime">0s</div>
+          </div>
+          <div class="detail-box">
+            <div>Accuracy</div>
+            <div id="resultAccuracy">0%</div>
+          </div>
+        </div>
+        <div id="badgeContainer"></div>
+        <div class="btn-group" style="margin-top: 30px;">
+          <button class="btn" id="retryBtn">Retry</button>
+          <button class="btn" id="menuBtn">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const gameData = {
+  levels: [
+    {
+      id:1,
+      title: "Formation of Quadratic Equations",
+      description: "Form quadratic equations from roots and word problems",
+      locked: false,
+      stars: 0,
+      questions: [
+        {
+          question: "If roots are 2 and 3, the quadratic equation is:",
+          options: [
+            "x² - 5x + 6 = 0",
+            "x² + 5x + 6 = 0",
+            "x² - 5x - 6 = 0",
+            "x² + 2x + 3 = 0"
+          ],
+          correct: 0,
+          explanation: "Equation = x² - (sum of roots)x + (product of roots) = x² - 5x + 6."
+        },
+        {
+          question: "Quadratic equation whose roots are both 4:",
+          options: [
+            "x² - 8x + 16 = 0",
+            "x² + 8x + 16 = 0",
+            "x² - 4x + 8 = 0",
+            "x² + 4x + 16 = 0"
+          ],
+          correct: 0,
+          explanation: "Equation with equal roots 4: (x - 4)² = x² - 8x + 16."
+        },
+        {
+          question: "Form quadratic equation if sum of roots = -7 & product of roots = 12:",
+          options: [
+            "x² + 7x + 12 = 0",
+            "x² - 7x + 12 = 0",
+            "x² - 7x - 12 = 0",
+            "x² + 7x - 12 = 0"
+          ],
+          correct: 0,
+          explanation: "Equation: x² - (sum)x + product = 0, so x² + 7x + 12 = 0."
+        },
+        {
+          question: "Quadratic equation for roots (3 + √5), (3 - √5):",
+          options: [
+            "x² - 6x + 4 = 0",
+            "x² - 6x - 4 = 0",
+            "x² + 6x + 4 = 0",
+            "x² + 6x - 4 = 0"
+          ],
+          correct: 0,
+          explanation: "Sum: 6, product: 4. Equation: x² - 6x + 4 = 0."
+        },
+        {
+          question: "Roots are reciprocal of each other, sum is 5. Equation is:",
+          options: [
+            "x² - 5x + 1=0",
+            "x² + 5x + 1=0",
+            "x² - 5x - 1=0",
+            "x² + 5x - 1=0"
+          ],
+          correct: 0,
+          explanation: "Sum of roots = 5, product = 1. Eq: x² - 5x +1 = 0."
+        }
+      ]
+    },
+    {
+      id:2,
+      title: "Solving by Factorization",
+      description: "Factor quadratic equations to find roots",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "Function x² + 5x + 6 factors into:",
+          options: [
+            "(x + 2)(x + 3)",
+            "(x - 2)(x + 3)",
+            "(x - 2)(x - 3)",
+            "(x + 2)(x - 3)"
+          ],
+          correct: 0,
+          explanation: "Factors of 6 adding up to 5 are 2 and 3."
+        },
+        {
+          question: "Roots of x² - 4x + 3 are:",
+          options: [
+            "1, 3",
+            "3, 4",
+            "-1, -3",
+            "1, 4"
+          ],
+          correct: 0,
+          explanation: "Factors of 3 adding to -4 are -1 and -3."
+        },
+        {
+          question: "Factorize: x² + x - 6 = 0",
+          options: [
+            "(x + 3)(x - 2)",
+            "(x - 3)(x + 2)",
+            "(x + 6)(x - 1)",
+            "(x - 6)(x + 1)"
+          ],
+          correct: 0,
+          explanation: "Factors of -6 adding to 1 are 3 and -2."
+        },
+        {
+          question: "Roots of x² - 7x + 10 are:",
+          options: [
+            "2, 5",
+            "-2, -5",
+            "2, -5",
+            "-2, 5"
+          ],
+          correct: 0,
+          explanation: "Factors of 10 adding to -7 are -2 and -5."
+        },
+        {
+          question: "Factorization of x² + 6x + 9 is:",
+          options: [
+            "(x + 3)(x + 3)",
+            "(x - 3)(x - 3)",
+            "(x + 6)(x + 9)",
+            "(x - 6)(x - 9)"
+          ],
+          correct: 0,
+          explanation: "It is a perfect square: (x + 3)²."
+        }
+      ]
+    },
+    {
+      id:3,
+      title: "Using Quadratic Formula",
+      description: "Solve quadratic equations using formula",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "Quadratic formula is:",
+          options: [
+            "x = [-b ± √(b² - 4ac)] / 2a",
+            "x = [-b ± √(4ac - b²)] / 2a",
+            "x = [b ± √(b² - 4ac)] / 2a",
+            "x = [-b ± √(b² + 4ac)] / 2a"
+          ],
+          correct: 0,
+          explanation: "Formula for roots of ax² + bx + c = 0."
+        },
+        {
+          question: "Discriminant b² - 4ac > 0 means roots are:",
+          options: [
+            "Real and distinct",
+            "Imaginary",
+            "Real and equal",
+            "Complex conjugates"
+          ],
+          correct: 0,
+          explanation: "Positive discriminant gives two real and distinct roots."
+        },
+        {
+          question: "Roots of x² - 3x + 2 using formula are:",
+          options: [
+            "1 and 2",
+            "-1 and -2",
+            "3 and -2",
+            "1 and -2"
+          ],
+          correct: 0,
+          explanation: "Solving gives roots 1 and 2."
+        },
+        {
+          question: "For equation 2x² - 4x + 2 = 0, discriminant is:",
+          options: [
+            "0",
+            "4",
+            "-4",
+            "8"
+          ],
+          correct: 0,
+          explanation: "b² - 4ac = (-4)² - 4(2)(2) = 16 - 16 = 0."
+        },
+        {
+          question: "If discriminant < 0 roots are:",
+          options: [
+            "Imaginary",
+            "Real and equal",
+            "Real and distinct",
+            "Zero"
+          ],
+          correct: 0,
+          explanation: "Negative discriminant means roots are imaginary."
+        }
+      ]
+    },
+    {
+      id:4,
+      title: "Nature of Roots",
+      description: "Understand type of roots using discriminant",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "If roots are real and equal, discriminant is:",
+          options: [
+            "> 0",
+            "= 0",
+            "< 0",
+            "≥ 0"
+          ],
+          correct: 1,
+          explanation: "Discriminant equals zero for real and equal roots."
+        },
+        {
+          question: "Sum of roots is 5 and product is 6, roots are:",
+          options: [
+            "Real and equal",
+            "Real and distinct",
+            "Imaginary",
+            "None"
+          ],
+          correct: 1,
+          explanation: "Discriminant = 5² - 4×1×6 = 1 > 0, so roots are real and distinct."
+        },
+        {
+          question: "For x² + 4x + 5 = 0, nature of roots is:",
+          options: [
+            "Real and distinct",
+            "Real and equal",
+            "Imaginary",
+            "None"
+          ],
+          correct: 2,
+          explanation: "Discriminant = 4² - 4×1×5 = 16 - 20 = -4, imaginary roots."
+        },
+        {
+          question: "Product of roots is negative, roots are:",
+          options: [
+            "Real and unequal with opposite signs",
+            "Real and equal",
+            "Imaginary",
+            "Zero"
+          ],
+          correct: 0,
+          explanation: "Negative product implies real roots with opposite signs."
+        },
+        {
+          question: "Discriminant b² - 4ac can:",
+          options: [
+            "Be zero, positive or negative",
+            "Only positive",
+            "Only zero",
+            "Only negative"
+          ],
+          correct: 0,
+          explanation: "Discriminant can take any value determining roots nature."
+        }
+      ]
+    },
+    {
+      id:5,
+      title: "Word Problems on Quadratics",
+      description: "Solve real-life problems using quadratics",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "The product of two consecutive positive integers is 72. The integers are:",
+          options: [
+            "8 and 9",
+            "6 and 7",
+            "9 and 10",
+            "7 and 8"
+          ],
+          correct: 0,
+          explanation: "Form equation x(x+1)=72 → x² + x - 72 = 0. Roots 8 and 9."
+        },
+        {
+          question: "A rectangular garden 3m longer than wide has area 70m². Width is:",
+          options: [
+            "7m",
+            "10m",
+            "5m",
+            "8m"
+          ],
+          correct: 0,
+          explanation: "Equation: w(w+3)=70 → w² + 3w -70=0. Solution is 7m."
+        },
+        {
+          question: "The height h of a ball thrown is h = -4.9t² + 10t + 3. Max height reached is:",
+          options: [
+            "15.1m",
+            "17.6m",
+            "25m",
+            "13.5m"
+          ],
+          correct: 1,
+          explanation: "Maximum height = h at t = -b/2a = 10/(2*4.9) approx 1.02s, then h=17.6m."
+        },
+        {
+          question: "Solve quadratic: x² - 6x + 9 = 0. The root is:",
+          options: [
+            "3",
+            "-3",
+            "6",
+            "0"
+          ],
+          correct: 0,
+          explanation: "Equation is perfect square: (x-3)²=0, root: 3."
+        },
+        {
+          question: "Sum of squares of roots is 50 and sum is 10. What is product?",
+          options: [
+            "25",
+            "30",
+            "20",
+            "40"
+          ],
+          correct: 2,
+          explanation: "Using (a + b)² = a² + 2ab + b² → 50 = 10² - 2ab → ab = 20."
+        }
+      ]
+    }
+  ]
+};
+
+let currentLevel = null;
+let currentQuestionIndex = 0;
+let score = 0;
+let correctAnswers = 0;
+let totalAttempts = 0;
+let totalCorrect = 0;
+let timeRemaining = 40;
+let timerInterval = null;
+let startTime = 0;
+
+const menuScreen = document.getElementById('menuScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+
+const levelsContainer = document.getElementById('levelsContainer');
+const questionTitle = document.getElementById('questionTitle');
+const timerDisplay = document.getElementById('timer');
+const questionText = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const feedback = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const finishBtn = document.getElementById('finishBtn');
+
+const totalScoreEl = document.getElementById('totalScore');
+const levelsCompletedEl = document.getElementById('levelsCompleted');
+const accuracyEl = document.getElementById('accuracy');
+const badgesEarnedEl = document.getElementById('badgesEarned');
+
+const resultTitle = document.getElementById('resultTitle');
+const resultScore = document.getElementById('resultScore');
+const resultCorrect = document.getElementById('resultCorrect');
+const resultTime = document.getElementById('resultTime');
+const resultAccuracy = document.getElementById('resultAccuracy');
+const badgeContainer = document.getElementById('badgeContainer');
+
+function initGame() {
+  loadProgress();
+  renderLevels();
+  updateStats();
+  showMenu();
+}
+
+function renderLevels() {
+  levelsContainer.innerHTML = '';
+  gameData.levels.forEach(level => {
+    const levelBox = document.createElement('div');
+    levelBox.className = 'level-box' + (level.locked ? ' locked' : '');
+    levelBox.innerHTML = `<h3>${level.title}</h3><p>${level.description}</p><div class="stars">${
+      '⭐'.repeat(level.stars)}${'☆'.repeat(3 - level.stars)}</div>`;
+    if (!level.locked) {
+      levelBox.addEventListener('click', () => startLevel(level.id));
+    }
+    levelsContainer.appendChild(levelBox);
+  });
+}
+
+function startLevel(levelId) {
+  currentLevel = gameData.levels.find(l => l.id === levelId);
+  currentQuestionIndex = 0;
+  score = 0;
+  correctAnswers = 0;
+  startTime = Date.now();
+
+  menuScreen.classList.remove('active');
+  resultScreen.classList.remove('active');
+  quizScreen.classList.add('active');
+
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQuestionIndex >= currentLevel.questions.length) {
+    showResults();
+    return;
+  }
+
+  const q = currentLevel.questions[currentQuestionIndex];
+  questionTitle.textContent = `Question ${currentQuestionIndex + 1} of ${currentLevel.questions.length}`;
+  questionText.textContent = q.question;
+  timerDisplay.textContent = `⏳ ${timeRemaining}s`;
+  feedback.style.display = 'none';
+  nextBtn.disabled = true;
+  finishBtn.style.display = 'none';
+  nextBtn.style.display = 'inline-block';
+
+  optionsContainer.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    let optDiv = document.createElement('div');
+    optDiv.className = 'option';
+    optDiv.textContent = opt;
+    optDiv.addEventListener('click', () => selectAnswer(i));
+    optionsContainer.appendChild(optDiv);
+  });
+
+  timeRemaining = 40;
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    timerDisplay.textContent = `⏳ ${timeRemaining}s`;
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      selectAnswer(-1);
+    }
+  }, 1000);
+}
+
+let answered = false;
+
+function selectAnswer(choice) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = currentLevel.questions[currentQuestionIndex];
+  const optionsDivs = document.querySelectorAll('.option');
+
+  optionsDivs.forEach((optDiv, idx) => {
+    optDiv.classList.add('disabled');
+    if (idx === q.correct) optDiv.classList.add('correct');
+    if (idx === choice && idx !== q.correct) optDiv.classList.add('incorrect');
+  });
+
+  totalAttempts++;
+  if (choice === q.correct) {
+    correctAnswers++;
+    totalCorrect++;
+    let timeBonus = timeRemaining * 2;
+    score += 100 + timeBonus;
+    feedback.textContent = `✅ Correct! ${q.explanation} (+${100 + timeBonus} points)`;
+    feedback.className = 'feedback correct';
+  } else {
+    feedback.textContent = `❌ Incorrect. ${q.explanation}`;
+    feedback.className = 'feedback incorrect';
+  }
+  feedback.style.display = 'block';
+
+  if (currentQuestionIndex < currentLevel.questions.length - 1) {
+    nextBtn.disabled = false;
+    nextBtn.style.display = 'inline-block';
+    finishBtn.style.display = 'none';
+  } else {
+    nextBtn.style.display = 'none';
+    finishBtn.style.display = 'inline-block';
+    finishBtn.disabled = false;
+  }
+}
+
+nextBtn.addEventListener('click', () => {
+  answered = false;
+  currentQuestionIndex++;
+  showQuestion();
+});
+
+finishBtn.addEventListener('click', () => {
+  showResults();
+});
+
+function showResults() {
+  clearInterval(timerInterval);
+  quizScreen.classList.remove('active');
+  resultScreen.classList.add('active');
+
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const accuracy = Math.round((correctAnswers / currentLevel.questions.length) * 100);
+
+  if (accuracy >= 80) currentLevel.stars = 3;
+  else if (accuracy >= 60) currentLevel.stars = 2;
+  else if (accuracy >= 40) currentLevel.stars = 1;
+
+  if (currentLevel.id < gameData.levels.length && currentLevel.stars > 0) {
+    gameData.levels[currentLevel.id].locked = false; // unlock next level
+  }
+
+  resultTitle.textContent = accuracy >= 80 ? '🎉 Excellent! You Mastered Quadratic Equations!' :
+    accuracy >= 60 ? '👍 Good Job! Keep Practicing!' :
+    accuracy >= 40 ? '💪 Not Bad! Try Again!' : '📚 Needs Improvement! Study More!';
+
+  resultScore.textContent = score;
+  resultCorrect.textContent = `${correctAnswers}/${currentLevel.questions.length}`;
+  resultTime.textContent = `${elapsed}s`;
+  resultAccuracy.textContent = `${accuracy}%`;
+
+  badgeContainer.innerHTML = '';
+  if (currentLevel.stars === 3) badgeContainer.innerHTML += `<span class="badge badge-gold">🏆 Quadratic Equations Master</span>`;
+  else if (currentLevel.stars === 2) badgeContainer.innerHTML += `<span class="badge badge-silver">🥈 Well Done</span>`;
+  else if (currentLevel.stars === 1) badgeContainer.innerHTML += `<span class="badge badge-bronze">🥉 Good Start</span>`;
+
+  if (elapsed < 100) badgeContainer.innerHTML += `<span class="badge badge-gold">⚡ Speed Learner</span>`;
+
+  saveProgress();
+  updateStats();
+}
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+  resultScreen.classList.remove('active');
+  quizScreen.classList.add('active');
+  currentQuestionIndex = 0;
+  score = 0;
+  correctAnswers = 0;
+  startTime = Date.now();
+  answered = false;
+  showQuestion();
+});
+
+document.getElementById('menuBtn').addEventListener('click', () => {
+  resultScreen.classList.remove('active');
+  menuScreen.classList.add('active');
+  renderLevels();
+});
+
+function updateStats() {
+  const completed = gameData.levels.filter(l => l.stars > 0).length;
+  const stars = gameData.levels.reduce((sum, l) => sum + l.stars, 0);
+  const accuracy = totalAttempts>0 ? Math.round((totalCorrect/totalAttempts) * 100) : 0;
+  const badges = gameData.levels.filter(l => l.stars === 3).length;
+
+  totalScoreEl.textContent = stars * 100;
+  levelsCompletedEl.textContent = `${completed} / ${gameData.levels.length}`;
+  accuracyEl.textContent = accuracy + '%';
+  badgesEarnedEl.textContent = badges;
+}
+
+function saveProgress() {
+  const progress = {
+    levels: gameData.levels.map(l => ({id: l.id, stars: l.stars, locked: l.locked})),
+    totalAttempts, totalCorrect
+  };
+  localStorage.setItem('quadraticQuestProgress', JSON.stringify(progress));
+}
+
+function loadProgress() {
+  const data = localStorage.getItem('quadraticQuestProgress');
+  if (!data) return;
+  const progress = JSON.parse(data);
+  progress.levels.forEach(lvl => {
+    const level = gameData.levels.find(l => l.id === lvl.id);
+    if (level) {
+      level.stars = lvl.stars;
+      level.locked = lvl.locked;
+    }
+  });
+  totalAttempts = progress.totalAttempts || 0;
+  totalCorrect = progress.totalCorrect || 0;
+}
+
+function showMenu() {
+  menuScreen.classList.add('active');
+  quizScreen.classList.remove('active');
+  resultScreen.classList.remove('active');
+  renderLevels();
+}
+
+initGame();
+</script>
+</body>
+</html>
